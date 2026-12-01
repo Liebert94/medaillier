@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4a3a">
+<title>Le Médaillier</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme et clair, pour un collectionneur qui veut retrouver ses pièces sans chercher.
+   IDEA: la vitrine d'un médaillier : un bandeau de velours vert, des pièces posées en cartes.
+   PICTURE: la grille de ses pièces en photo, avec la valeur de la collection en grand.
+   COLOUR and TYPE: velours vert, laiton, fond papier clair; Cinzel (lettres gravées des médailles) + Source Sans 3, gros textes.
+   LAYOUT: bandeau valeur, barre de recherche, grille, bouton Ajouter fixe en bas. */
+:root{color-scheme:light;--bg:#f6f3ee;--ink:#1d1b18;--soft:#6b655c;--card:#fff;--line:#e3ddd2;--velvet:#1f4a3a;--velvet2:#173a2d;--brass:#b8892e;--red:#a3262f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Source Sans 3',system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--velvet);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 20px;border-bottom:4px solid var(--brass)}
+.top h1{font:700 26px/1.1 Cinzel,Georgia,serif;margin:0;display:flex;align-items:center;gap:10px}
+.top h1 img{width:34px;height:34px;border-radius:8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.stat{background:var(--velvet2);border-radius:12px;padding:10px}
+.stat b{display:block;font-size:clamp(18px,5vw,24px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat span{font-size:14px;opacity:.8}
+.stat.big b{color:#f0c66b}
+.wrap{max-width:900px;margin:0 auto;padding:0 14px}
+.tabs{display:flex;gap:8px;margin:14px 0 10px}
+.tab{flex:1;min-height:48px;font-size:16px;padding:4px 6px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.tab[aria-pressed=true]{border-color:var(--velvet);background:var(--velvet);color:#fff}
+.bar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.bar .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+input,select,textarea{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:17px}
+textarea{min-height:90px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0;cursor:pointer;display:flex;flex-direction:column}
+.ph{aspect-ratio:1;background:#ece6db center/cover no-repeat;display:grid;place-items:center;color:var(--soft);font-size:14px}
+.it .tx{padding:8px 10px 10px}
+.it b{display:block;font-size:16px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.it small{color:var(--soft);font-size:14px;display:block}
+.it .v{font-weight:700;color:var(--velvet);white-space:nowrap}
+.empty{text-align:center;color:var(--soft);padding:40px 10px}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));min-height:58px;padding:0 28px;border-radius:30px;border:0;background:var(--brass);color:#fff;font-weight:700;font-size:19px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;z-index:5}
+.panel{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:10;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.ptop{position:sticky;top:0;background:var(--velvet);color:#fff;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 10px 10px;z-index:2}
+.ptop h2{font:700 19px Cinzel,Georgia,serif;margin:0;flex:1}
+.back{min-width:48px;min-height:48px;border:0;background:transparent;color:#fff;font-size:26px;cursor:pointer}
+.form{display:grid;gap:12px;padding:14px;max-width:700px;margin:0 auto}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.photo{aspect-ratio:4/3;border:2px dashed var(--line);border-radius:14px;background:#ece6db center/contain no-repeat;display:grid;place-items:center;color:var(--soft);cursor:pointer;text-align:center;padding:10px}
+.btn{min-height:52px;border-radius:12px;border:0;background:var(--velvet);color:#fff;font-weight:700;font-size:17px;padding:0 18px;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.red{background:var(--card);color:var(--red);border:1.5px solid var(--red)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.btns .btn{flex:1 1 160px}
+.bigimg{width:100%;aspect-ratio:1;object-fit:contain;background:#ece6db;display:block}
+.det{padding:14px;max-width:700px;margin:0 auto}
+.det h3{font:700 24px/1.2 Cinzel,Georgia,serif;margin:4px 0 4px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:14px 0;font-size:17px}
+.facts dt{color:var(--soft)}.facts dd{margin:0;font-weight:600}
+.money{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.money div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.money b{display:block;font-size:22px}.money span{color:var(--soft);font-size:14px}
+.up{color:#1e7a46}.down{color:var(--red)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.box h4{margin:0 0 6px;font-size:18px}.box p{margin:0 0 10px;color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:20px;z-index:20;font-size:16px}
+.confirm{background:#fff4f2;border:1.5px solid var(--red);border-radius:12px;padding:12px;margin-top:10px}
+details{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:4px 12px}details summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}details[open]{padding-bottom:12px}details>div{display:grid;gap:12px}
+.sold-tag{position:absolute;top:10px;left:-30px;transform:rotate(-35deg);background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:3px 34px;letter-spacing:.04em}
+.it{position:relative}.it.sold .ph{filter:grayscale(.6) brightness(.95)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}.sum b{display:block;font-size:19px;white-space:nowrap}.sum span{color:var(--soft);font-size:14px}
+.soldbox{background:#fff4f2;border:1.5px solid var(--red);border-radius:14px;padding:14px;margin-top:14px}.soldbox h4{margin:0 0 4px;color:var(--red);font-size:18px}
+.gear{min-width:48px;min-height:48px;border:0;background:transparent;color:#fff;font-size:24px;cursor:pointer;margin-left:auto}
+[hidden]{display:none!important}
+@media(min-width:700px){.bar{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}.bar .row{display:contents}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap" style="padding:0">
+  <h1><img src="icon-192.png" alt="">Le Médaillier<button class="gear" id="gearBtn" aria-label="Sauvegarde et réglages">⚙</button></h1>
+  <div class="stats">
+    <div class="stat"><b id="sN">0</b><span>pièces</span></div>
+    <div class="stat big"><b id="sV">0 €</b><span>valeur estimée</span></div>
+    <div class="stat"><b id="sP">0 €</b><span>payé au total</span></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <div class="tabs">
+    <button class="tab" id="tabHave" aria-pressed="true">Ma collection</button>
+    <button class="tab" id="tabWant" aria-pressed="false">Recherchées</button>
+    <button class="tab" id="tabSold" aria-pressed="false">Vendues</button>
+  </div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Chercher un nom, un pays, une année…" aria-label="Chercher">
+    <div class="row">
+      <select id="fCat" aria-label="Catégorie"><option value="">Toutes catégories</option></select>
+      <select id="sort" aria-label="Trier">
+        <option value="new">Les plus récentes</option><option value="name">Par nom</option><option value="val">Par valeur</option><option value="year">Par année</option>
+      </select>
+    </div>
+  </div>
+  <div class="sum" id="sum" hidden></div>
+  <div class="grid" id="grid"></div>
+</main>
+<button class="fab" id="addBtn">+ Ajouter une pièce</button>
+
+<!-- Formulaire -->
+<section class="panel" id="pForm" hidden>
+  <div class="ptop"><button class="back" data-close aria-label="Retour">←</button><h2 id="fTitle">Nouvelle pièce</h2></div>
+  <form class="form" id="form">
+    <div class="photo" id="photoBox" role="button" tabindex="0">Toucher ici pour prendre la pièce en photo</div>
+    <input type="file" id="photoIn" accept="image/*" capture="environment" hidden>
+    <label>Nom de la pièce<input id="fName" required placeholder="Ex. : Croix du combattant 1914-1918"></label>
+    <div class="two">
+      <label>Catégorie<input id="fCatIn" list="cats" placeholder="Médaille, insigne…"></label>
+      <label>Où elle est<select id="fStatus"><option value="have">Dans ma collection</option><option value="want">Je la recherche</option><option value="sold">Vendue</option></select></label>
+    </div>
+    <datalist id="cats"></datalist>
+    <div class="two">
+      <label>Prix payé (€)<input id="fPaid" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
+      <label>Valeur estimée (€)<input id="fVal" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
+    </div>
+    <div class="two" id="soldFields" hidden>
+      <label>Vendue pour (€)<input id="fSoldPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
+      <label>Vendue le<input id="fSoldDate" type="date"></label>
+      <label style="grid-column:1/-1">Vendue où / à qui<input id="fSoldWhere" list="wheres" placeholder="Bourse, eBay, un collègue…"></label>
+    </div>
+    <details id="more"><summary>Plus de détails (facultatif)</summary><div>
+    <div class="two">
+      <label>Pays<input id="fCountry" placeholder="France"></label>
+      <label>Année ou période<input id="fYear" placeholder="1918"></label>
+    </div>
+    <div class="two">
+      <label>Matière<input id="fMat" list="mats" placeholder="Bronze, argent…"></label>
+      <label>État<select id="fState"><option value="">Non précisé</option><option>FDC (fleur de coin)</option><option>SUP (superbe)</option><option>TTB (très très beau)</option><option>TB (très beau)</option><option>B (beau)</option><option>Usé</option></select></label>
+    </div>
+    <datalist id="mats"><option>Bronze</option><option>Argent</option><option>Vermeil</option><option>Or</option><option>Émail</option><option>Laiton</option><option>Métal argenté</option><option>Tissu</option></datalist>
+    <div class="two">
+      <label>Acheté le<input id="fDate" type="date"></label>
+      <label>Acheté où<input id="fWhere" list="wheres" placeholder="Brocante, eBay…"></label>
+    </div>
+    <datalist id="wheres"><option>Brocante</option><option>Bourse aux collectionneurs</option><option>eBay</option><option>Delcampe</option><option>Leboncoin</option><option>Héritage / cadeau</option></datalist>
+    <label>Notes<textarea id="fNotes" placeholder="Histoire de la pièce, ruban, numéro, à qui elle a appartenu…"></textarea></label>
+    </div></details>
+    <div class="btns"><button class="btn" type="submit">Enregistrer</button><button class="btn alt" type="submit" id="saveNext">Enregistrer et en ajouter une autre</button></div>
+  </form>
+</section>
+
+<!-- Fiche -->
+<section class="panel" id="pDet" hidden>
+  <div class="ptop"><button class="back" data-close aria-label="Retour">←</button><h2>Fiche</h2></div>
+  <div id="det"></div>
+</section>
+
+<!-- Réglages -->
+<section class="panel" id="pSet" hidden>
+  <div class="ptop"><button class="back" data-close aria-label="Retour">←</button><h2>Sauvegarde</h2></div>
+  <div class="det">
+    <div class="box" id="installBox" hidden><h4>Installer l'appli</h4><p>Pour l'avoir sur l'écran d'accueil comme une vraie appli.</p><button class="btn" id="installBtn">Installer</button></div>
+    <div class="box"><h4>Sauvegarder ma collection</h4><p>Les pièces sont gardées dans ce téléphone. Faites une sauvegarde de temps en temps et envoyez-la-vous (mail, Google Drive, WhatsApp) : si le téléphone est changé ou perdu, rien n'est perdu.</p><button class="btn" id="exportBtn">Créer une sauvegarde</button><p class="note" id="lastSave" style="margin:10px 0 0"></p></div>
+    <div class="box"><h4>Restaurer une sauvegarde</h4><p>Pour remettre une collection sauvegardée, par exemple sur un nouveau téléphone.</p><button class="btn alt" id="importBtn">Choisir le fichier de sauvegarde</button><input type="file" id="importIn" accept=".json,application/json" hidden></div>
+  </div>
+</section>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const eur=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:n%1?2:0}).format(n||0);
+const CATS=['Décoration militaire','Médaille commémorative','Insigne régimentaire','Insigne','Médaille sportive','Médaille de table','Jeton','Autre'];
+let items=[],tab='have',editing=null,newPhoto=undefined,urls=new Map(),installEvt=null;
+
+// Base de données du téléphone
+let dbp=null;
+function db(){return dbp||(dbp=new Promise((ok,ko)=>{const r=indexedDB.open('medaillier',1);r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}))}
+async function tx(mode,fn){const d=await db();return new Promise((ok,ko)=>{const t=d.transaction('items',mode),s=t.objectStore('items');const res=fn(s);t.oncomplete=()=>ok(res&&res.result);t.onerror=()=>ko(t.error)})}
+const getAll=()=>tx('readonly',s=>s.getAll());
+const put=it=>tx('readwrite',s=>s.put(it));
+const del=id=>tx('readwrite',s=>s.delete(id));
+
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600)}
+function photoUrl(it){if(!it.photo)return '';if(!urls.has(it.id))urls.set(it.id,URL.createObjectURL(it.photo));return urls.get(it.id)}
+function dropUrl(id){if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}}
+
+// Affichage
+function render(){
+  const have=items.filter(i=>!i.status||i.status==='have'),sold=items.filter(i=>i.status==='sold');
+  $('sN').textContent=have.length;$('sV').textContent=eur(have.reduce((s,i)=>s+(+i.value||0),0));$('sP').textContent=eur(have.reduce((s,i)=>s+(+i.paid||0),0));
+  $('tabHave').textContent=`Collection (${have.length})`;$('tabWant').textContent=`Recherchées (${items.filter(i=>i.status==='want').length})`;$('tabSold').textContent=`Vendues (${sold.length})`;
+  const sm=$('sum');sm.hidden=tab!=='sold'||!sold.length;if(!sm.hidden){const tot=sold.reduce((s,i)=>s+(+i.soldPrice||0),0),ben=sold.reduce((s,i)=>s+(+i.soldPrice||0)-(+i.paid||0),0);sm.innerHTML='<div><b></b><span>vendues</span></div><div><b></b><span>total des ventes</span></div><div><b></b><span>bénéfice</span></div>';const bs=sm.querySelectorAll('b');bs[0].textContent=sold.length;bs[1].textContent=eur(tot);bs[2].textContent=(ben>0?'+':'')+eur(ben);bs[2].className=ben>=0?'up':'down'}
+  const cats=[...new Set([...CATS,...items.map(i=>i.cat).filter(Boolean)])];
+  const cur=$('fCat').value;$('fCat').innerHTML='<option value="">Toutes catégories</option>';
+  [...new Set(items.map(i=>i.cat).filter(Boolean))].sort().forEach(c=>{const o=document.createElement('option');o.value=o.textContent=c;$('fCat').append(o)});$('fCat').value=cur;
+  $('cats').innerHTML='';cats.forEach(c=>{const o=document.createElement('option');o.value=c;$('cats').append(o)});
+  const q=$('q').value.trim().toLowerCase(),fc=$('fCat').value,so=$('sort').value;
+  let list=items.filter(i=>(i.status||'have')===tab&&(!fc||i.cat===fc)&&(!q||[i.name,i.cat,i.country,i.year,i.mat,i.where,i.notes].join(' ').toLowerCase().includes(q)));
+  const yr=i=>parseInt(String(i.year).match(/\d{3,4}/)?.[0]||'99999');
+  list.sort(tab==='sold'&&so==='new'?(a,b)=>String(b.soldDate||'').localeCompare(String(a.soldDate||''))||b.created-a.created:so==='name'?(a,b)=>a.name.localeCompare(b.name,'fr'):so==='val'?(a,b)=>(+b.value||0)-(+a.value||0):so==='year'?(a,b)=>yr(a)-yr(b):(a,b)=>b.created-a.created);
+  const g=$('grid');g.innerHTML='';
+  if(!list.length){const e=document.createElement('div');e.className='empty';e.style.gridColumn='1/-1';
+    e.innerHTML=items.length?'<b>Aucune pièce trouvée</b>Essayez un autre mot ou une autre catégorie.':(tab==='sold'?'<b>Aucune vente pour l\'instant</b>Ouvrez une pièce et touchez « Je l\'ai vendue ».':tab==='want'?'<b>Aucune pièce recherchée</b>Ajoutez ici les médailles qui manquent à la collection.':'<b>La vitrine est vide</b>Touchez « Ajouter une pièce » et prenez la première en photo.');g.append(e);return}
+  for(const it of list){const b=document.createElement('button');b.className='it';const ph=document.createElement('div');ph.className='ph';const u=photoUrl(it);if(u)ph.style.backgroundImage=`url("${u}")`;else ph.textContent='Pas de photo';
+    const tx=document.createElement('div');tx.className='tx';const n=document.createElement('b');n.textContent=it.name;const m=document.createElement('small');m.textContent=[it.country,it.year].filter(Boolean).join(' · ')||it.cat||'';tx.append(n,m);
+    const pr=it.status==='sold'?+it.soldPrice:(+it.value||+it.paid);if(pr){const v=document.createElement('small');v.className='v';v.textContent=(it.status==='sold'?'Vendue ':'')+eur(pr);tx.append(v)}
+    b.append(ph,tx);if(it.status==='sold'){b.classList.add('sold');const t=document.createElement('span');t.className='sold-tag';t.textContent='VENDU';b.append(t)}b.onclick=()=>openDet(it.id);g.append(b)}
+}
+function setTab(t){tab=t;$('tabHave').setAttribute('aria-pressed',t==='have');$('tabWant').setAttribute('aria-pressed',t==='want');$('tabSold').setAttribute('aria-pressed',t==='sold');render()}
+$('tabHave').onclick=()=>setTab('have');$('tabWant').onclick=()=>setTab('want');$('tabSold').onclick=()=>setTab('sold');
+['q','fCat','sort'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',render));
+
+// Panneaux (le bouton retour d'Android ferme le panneau)
+function open(id,swap){document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==id);swap?history.replaceState({p:id},''):history.pushState({p:id},'');window.scrollTo(0,0)}
+function closeAll(){document.querySelectorAll('.panel').forEach(p=>p.hidden=true)}
+window.addEventListener('popstate',closeAll);
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>history.back());
+
+// Formulaire
+const F={name:'fName',cat:'fCatIn',status:'fStatus',country:'fCountry',year:'fYear',mat:'fMat',state:'fState',paid:'fPaid',value:'fVal',date:'fDate',where:'fWhere',notes:'fNotes',soldPrice:'fSoldPrice',soldDate:'fSoldDate',soldWhere:'fSoldWhere'};
+const today=()=>new Date().toISOString().slice(0,10);
+function syncSold(){const on=$('fStatus').value==='sold';$('soldFields').hidden=!on;if(on&&!$('fSoldDate').value)$('fSoldDate').value=today()}
+$('fStatus').onchange=syncSold;
+function showPhoto(blob){const p=$('photoBox');if(blob){p.style.backgroundImage=`url("${URL.createObjectURL(blob)}")`;p.textContent=''}else{p.style.backgroundImage='';p.textContent='Toucher ici pour prendre la pièce en photo'}}
+function openForm(it,swap){editing=it||null;newPhoto=undefined;$('fTitle').textContent=it?'Modifier la pièce':'Nouvelle pièce';
+  for(const k in F)$(F[k]).value=it?(it[k]??''):'';if(!it)$('fStatus').value=tab;$('more').open=!!(it&&(it.country||it.year||it.mat||it.state||it.date||it.where||it.notes));$('saveNext').hidden=!!it;syncSold();showPhoto(it&&it.photo);open('pForm',swap)}
+$('addBtn').onclick=()=>openForm(null);
+function openFormReset(keep){editing=null;newPhoto=undefined;for(const k in F)$(F[k]).value='';$('fCatIn').value=keep.cat;$('fStatus').value=keep.status;$('more').open=false;syncSold();showPhoto(null);window.scrollTo(0,0)}
+$('photoBox').onclick=()=>$('photoIn').click();$('photoBox').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('photoIn').click()}};
+$('photoIn').onchange=async()=>{const f=$('photoIn').files[0];$('photoIn').value='';if(!f)return;try{newPhoto=await shrink(f);showPhoto(newPhoto)}catch{toast('Cette photo n\'a pas pu être lue.')}};
+async function shrink(file){const bmp=await createImageBitmap(file);const k=Math.min(1,1100/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',.82))}
+$('form').onsubmit=async e=>{e.preventDefault();const it=editing?{...editing}:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()};
+  for(const k in F){let v=$(F[k]).value.trim();if(k==='paid'||k==='value'||k==='soldPrice')v=v===''?'':Math.max(0,+v.replace(',','.'));it[k]=v}
+  if(newPhoto!==undefined){it.photo=newPhoto;dropUrl(it.id)}
+  const next=e.submitter&&e.submitter.id==='saveNext';
+  try{await put(it);items=items.filter(i=>i.id!==it.id).concat(it);render();if(next){const keep={cat:$('fCatIn').value,status:$('fStatus').value};openFormReset(keep);toast('Pièce ajoutée. À la suivante !')}else{history.back();toast(editing?'Pièce modifiée':'Pièce ajoutée à la vitrine')}}catch{toast('Enregistrement impossible. Le téléphone est peut-être plein.')}};
+
+// Fiche détaillée
+function openDet(id){const it=items.find(i=>i.id===id);if(!it)return;const d=$('det');d.innerHTML='';
+  if(it.photo){const im=document.createElement('img');im.className='bigimg';im.alt=it.name;im.src=photoUrl(it);d.append(im)}
+  const w=document.createElement('div');w.className='det';const h=document.createElement('h3');h.textContent=it.name;const c=document.createElement('div');c.style.color='var(--soft)';c.textContent=(it.status==='want'?'Recherchée · ':'')+(it.cat||'Sans catégorie');w.append(h,c);
+  if(it.status==='sold'){const sb=document.createElement('div');sb.className='soldbox';const t=document.createElement('h4');t.textContent='Vendue'+(it.soldPrice!==''&&it.soldPrice!=null?' pour '+eur(+it.soldPrice):'');const p=document.createElement('div');const ben=(+it.soldPrice||0)-(+it.paid||0);p.textContent=[it.soldDate&&'le '+new Date(it.soldDate).toLocaleDateString('fr-FR'),it.soldWhere].filter(Boolean).join(' · ');sb.append(t,p);if(it.soldPrice!==''&&it.paid!==''){const g=document.createElement('div');g.className=ben>=0?'up':'down';g.style.fontWeight='700';g.textContent=(ben>=0?'Bénéfice : +':'Perte : ')+eur(ben);sb.append(g)}w.append(sb)}
+  if(it.paid!==''||it.value!==''){const m=document.createElement('div');m.className='money';const diff=(+it.value||0)-(+it.paid||0);
+    m.innerHTML=`<div><b></b><span>payé</span></div><div><b></b><span>valeur estimée</span></div>`;m.children[0].firstChild.textContent=it.paid!==''?eur(+it.paid):'—';m.children[1].firstChild.textContent=it.value!==''?eur(+it.value):'—';w.append(m);
+    if(it.paid!==''&&it.value!==''&&diff){const p=document.createElement('div');p.className=diff>0?'up':'down';p.style.fontWeight='700';p.textContent=(diff>0?'Plus-value : +':'Moins-value : ')+eur(diff);w.append(p)}}
+  const dl=document.createElement('dl');dl.className='facts';
+  [['Pays',it.country],['Année',it.year],['Matière',it.mat],['État',it.state],['Acheté le',it.date&&new Date(it.date).toLocaleDateString('fr-FR')],['Acheté où',it.where]].forEach(([k,v])=>{if(!v)return;const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v;dl.append(dt,dd)});
+  if(dl.children.length)w.append(dl);
+  if(it.notes){const n=document.createElement('p');n.style.whiteSpace='pre-wrap';n.textContent=it.notes;w.append(n)}
+  const q=encodeURIComponent([it.name,it.country,it.year].filter(Boolean).join(' '));
+  const box=document.createElement('div');box.className='box';box.innerHTML='<h4>Combien elle vaut ?</h4><p>Voir à quel prix cette pièce se vend en ce moment.</p><div class="btns"><a class="btn" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none"></a><a class="btn alt" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none"></a></div>';
+  const [a1,a2]=box.querySelectorAll('a');a1.href='https://www.ebay.fr/sch/i.html?_nkw='+q+'&LH_Sold=1&LH_Complete=1';a1.textContent='Ventes eBay';a2.href='https://www.delcampe.net/fr/collections/search?term='+q;a2.textContent='Delcampe';w.append(box);
+  const act=document.createElement('div');act.className='btns';act.style.marginTop='16px';const ed=document.createElement('button');ed.className='btn';ed.textContent='Modifier';ed.onclick=()=>openForm(it,true);
+  const rm=document.createElement('button');rm.className='btn red';rm.textContent='Supprimer';rm.onclick=()=>{if(w.querySelector('.confirm'))return;const cf=document.createElement('div');cf.className='confirm';cf.innerHTML='<b>Supprimer cette pièce pour de bon ?</b><div class="btns" style="margin-top:10px"><button class="btn red">Oui, supprimer</button><button class="btn alt">Non</button></div>';
+    const [y,n]=cf.querySelectorAll('button');n.onclick=()=>cf.remove();y.onclick=async()=>{await del(it.id);dropUrl(it.id);items=items.filter(i=>i.id!==it.id);history.back();render();toast('Pièce supprimée')};w.append(cf);cf.scrollIntoView({behavior:'smooth'})};
+  if(it.status!=='sold'&&it.status!=='want'){const sv=document.createElement('button');sv.className='btn';sv.style.background='var(--red)';sv.textContent="Je l'ai vendue";sv.onclick=()=>{if(w.querySelector('.sellf'))return;const f=document.createElement('form');f.className='soldbox sellf';f.innerHTML='<h4>Vente de la pièce</h4><div class="form" style="padding:8px 0 0"><label>Vendue pour (€)<input type="number" inputmode="decimal" min="0" step="0.01" required></label><label>Vendue le<input type="date"></label><label>Où / à qui (facultatif)<input list="wheres" placeholder="Bourse, eBay…"></label><button class="btn" type="submit" style="background:var(--red)">Valider la vente</button></div>';const [ip,id,iw]=f.querySelectorAll('input');id.value=today();f.onsubmit=async ev=>{ev.preventDefault();const n={...it,status:'sold',soldPrice:Math.max(0,+ip.value||0),soldDate:id.value,soldWhere:iw.value.trim()};await put(n);items=items.map(i=>i.id===n.id?n:i);history.back();render();toast('Vendue ! Elle est dans l\'onglet Vendues')};w.append(f);ip.focus();f.scrollIntoView({behavior:'smooth'})};act.prepend(sv)}
+  if(it.status==='sold'){const un=document.createElement('button');un.className='btn alt';un.textContent='Annuler la vente';un.onclick=async()=>{const n={...it,status:'have'};await put(n);items=items.map(i=>i.id===n.id?n:i);history.back();render();toast('Remise dans la collection')};act.append(un)}
+  act.append(ed,rm);w.append(act);d.append(w);open('pDet')}
+
+// Sauvegarde
+const toData=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
+$('gearBtn').onclick=()=>{$('installBox').hidden=!installEvt;const l=localStorage.getItem('lastSave');$('lastSave').textContent=l?'Dernière sauvegarde : '+new Date(+l).toLocaleDateString('fr-FR'):'Aucune sauvegarde pour l\'instant.';open('pSet')};
+$('exportBtn').onclick=async()=>{const out=[];for(const it of items){const o={...it};o.photo=it.photo?await toData(it.photo):null;out.push(o)}
+  const name='medaillier-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json',file=new File([JSON.stringify({app:'medaillier',v:1,date:Date.now(),items:out})],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Sauvegarde du Médaillier'})}else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    try{localStorage.setItem('lastSave',Date.now())}catch{}toast('Sauvegarde créée')}catch(e){if(e&&e.name!=='AbortError')toast('La sauvegarde n\'a pas pu être créée.')}};
+$('importBtn').onclick=()=>$('importIn').click();
+$('importIn').onchange=async()=>{const f=$('importIn').files[0];$('importIn').value='';if(!f)return;
+  try{const data=JSON.parse(await f.text());if(data.app!=='medaillier'||!Array.isArray(data.items))throw 0;let n=0;
+    for(const o of data.items){if(!o||!o.id||!o.name)continue;const it={...o};it.photo=o.photo?await (await fetch(o.photo)).blob():null;await put(it);dropUrl(it.id);n++}
+    items=await getAll();render();history.back();toast(n+' pièces restaurées')}catch{toast('Ce fichier n\'est pas une sauvegarde du Médaillier.')}};
+
+// Installation
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installBox').hidden=false});
+$('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('installBox').hidden=true};
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+getAll().then(a=>{items=a||[];render()}).catch(()=>{render();toast('La mémoire du téléphone n\'est pas accessible ici.')});
+}
+</script>
+</body>
+</html>
