@@ -99,7 +99,7 @@ details{background:var(--card);border:1.5px solid var(--line);border-radius:12px
 .box2 .bt{padding:6px 9px 8px}.box2 b{display:block;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.box2 small{color:var(--soft);font-size:13px}
 .box2[aria-pressed=true]{border-color:var(--velvet);box-shadow:0 0 0 2px var(--velvet) inset}
 .box2.new .cv{background:transparent;color:var(--brass);font:700 34px 'Source Sans 3',sans-serif}.box2.new{border-style:dashed}
-.fhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}.fhead h3{font:700 20px Cinzel,Georgia,serif;margin:0;flex:1}
+.fhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}.fhead h3{font:700 22px/1.2 Cinzel,Georgia,serif;margin:0 0 2px;flex:1 1 100%;overflow-wrap:anywhere}.fhead button{flex:1 1 auto}
 .fhead button{min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;font-weight:600;cursor:pointer}
 [hidden]{display:none!important}
 @media(min-width:700px){.bar{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.bar .row{display:contents}}
@@ -268,7 +268,7 @@ function render(){
   list.sort(tab==='sold'&&so==='new'?(a,b)=>String(b.soldDate||'').localeCompare(String(a.soldDate||''))||b.created-a.created:so==='name'?(a,b)=>a.name.localeCompare(b.name,'fr'):so==='val'?(a,b)=>(+b.value||0)-(+a.value||0):so==='year'?(a,b)=>yr(a)-yr(b):(a,b)=>b.created-a.created);
   const g=$('grid');g.innerHTML='';
   if(!list.length){const e=document.createElement('div');e.className='empty';e.style.gridColumn='1/-1';
-    e.innerHTML=items.length?'<b>Aucune pièce trouvée</b>Essayez un autre mot ou une autre catégorie.':(tab==='sold'?'<b>Aucune vente pour l\'instant</b>Ouvrez une pièce et touchez « Je l\'ai vendue ».':tab==='want'?'<b>Aucune pièce recherchée</b>Ajoutez ici les médailles qui manquent à la collection.':'<b>La vitrine est vide</b>Touchez « Ajouter une pièce » et prenez la première en photo.');g.append(e);return}
+    const fq=$('q').value.trim();e.innerHTML=(curFolder!==null&&!fq&&tab==='have')?'<b>Ce dossier est vide</b>Touchez « Ajouter une pièce » : elle sera rangée directement dans ce dossier.':items.length?'<b>Aucune pièce trouvée</b>Essayez un autre mot ou une autre catégorie.':(tab==='sold'?'<b>Aucune vente pour l\'instant</b>Ouvrez une pièce et touchez « Je l\'ai vendue ».':tab==='want'?'<b>Aucune pièce recherchée</b>Ajoutez ici les médailles qui manquent à la collection.':'<b>La vitrine est vide</b>Touchez « Ajouter une pièce » et prenez la première en photo.');g.append(e);return}
   for(const it of list){const b=document.createElement('button');b.className='it';const ph=document.createElement('div');ph.className='ph';const u=photoUrl(it);if(u)ph.style.backgroundImage=`url("${u}")`;else ph.textContent='Pas de photo';
     const tx=document.createElement('div');tx.className='tx';const n=document.createElement('b');n.textContent=it.name;const m=document.createElement('small');m.textContent=[it.country,it.year].filter(Boolean).join(' · ')||it.cat||'';tx.append(n,m);if(it.place&&it.status!=='sold'){const pl=document.createElement('span');pl.className='pl';pl.textContent='Rangée : '+it.place;tx.append(pl)}
     const pr=it.status==='sold'?+it.soldPrice:(+it.value||+it.paid);if(pr){const v=document.createElement('small');v.className='v';v.textContent=(it.status==='sold'?'Vendue ':'')+eur(pr);tx.append(v)}
