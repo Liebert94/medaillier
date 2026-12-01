@@ -1,5 +1,5 @@
 // Permet à l'appli de s'ouvrir même sans internet.
-const CACHE = 'medaillier-v3';
+const CACHE = 'medaillier-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

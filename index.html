@@ -33,7 +33,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tab{flex:1;min-height:48px;font-size:16px;padding:4px 6px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
 .tab[aria-pressed=true]{border-color:var(--velvet);background:var(--velvet);color:#fff}
 .bar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.bar .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.bar .row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 input,select,textarea{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:17px}
 textarea{min-height:90px;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
@@ -93,8 +93,16 @@ details{background:var(--card);border:1.5px solid var(--line);border-radius:12px
 .hbar i{display:block;height:14px;border-radius:7px;background:var(--brass)}.hbar i.g{background:var(--velvet)}.hbar em{font-style:normal;font-weight:700;white-space:nowrap}
 .top5{list-style:none;padding:0;margin:0}.top5 li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.top5 li b{white-space:nowrap}
 .it .pl{color:var(--soft);font-size:13px;display:block}
+.boxes{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin-top:4px;scroll-snap-type:x proximity}
+.box2{flex:0 0 118px;scroll-snap-align:start;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0;overflow:hidden;cursor:pointer;text-align:left;display:flex;flex-direction:column}
+.box2 .cv{height:70px;background:#e8e1d3 center/cover no-repeat;display:grid;place-items:center;font:700 26px Cinzel,Georgia,serif;color:#b9ad95}
+.box2 .bt{padding:6px 9px 8px}.box2 b{display:block;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.box2 small{color:var(--soft);font-size:13px}
+.box2[aria-pressed=true]{border-color:var(--velvet);box-shadow:0 0 0 2px var(--velvet) inset}
+.box2.new .cv{background:transparent;color:var(--brass);font:700 34px 'Source Sans 3',sans-serif}.box2.new{border-style:dashed}
+.fhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}.fhead h3{font:700 20px Cinzel,Georgia,serif;margin:0;flex:1}
+.fhead button{min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;font-weight:600;cursor:pointer}
 [hidden]{display:none!important}
-@media(min-width:700px){.bar{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}.bar .row{display:contents}}
+@media(min-width:700px){.bar{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.bar .row{display:contents}}
 </style>
 </head>
 <body>
@@ -116,12 +124,14 @@ details{background:var(--card);border:1.5px solid var(--line);border-radius:12px
   <div class="bar">
     <input id="q" type="search" placeholder="Chercher un nom, un pays, une année…" aria-label="Chercher">
     <div class="row">
-      <select id="fCat" aria-label="Catégorie"><option value="">Toutes catégories</option></select>
+      <select id="fCat" aria-label="Catégorie" hidden><option value="">Toutes catégories</option></select>
       <select id="sort" aria-label="Trier">
         <option value="new">Les plus récentes</option><option value="name">Par nom</option><option value="val">Par valeur</option><option value="year">Par année</option>
       </select>
     </div>
   </div>
+  <div class="boxes" id="boxes" aria-label="Dossiers"></div>
+  <div class="fhead" id="fhead" hidden><h3 id="fname"></h3><button id="fRen">Renommer</button><button id="fDel">Supprimer le dossier</button></div>
   <div class="sum" id="sum" hidden></div>
   <div class="grid" id="grid"></div>
 </main>
@@ -138,7 +148,7 @@ details{background:var(--card);border:1.5px solid var(--line);border-radius:12px
     <input type="file" id="galIn" accept="image/*" multiple hidden>
     <label>Nom de la pièce<input id="fName" required placeholder="Ex. : Croix du combattant 1914-1918"></label>
     <div class="two">
-      <label>Catégorie<input id="fCatIn" list="cats" placeholder="Médaille, insigne…"></label>
+      <label>Dossier<input id="fCatIn" list="cats" placeholder="Médailles, pins, insignes…"></label>
       <label>Où elle est<select id="fStatus"><option value="have">Dans ma collection</option><option value="want">Je la recherche</option><option value="sold">Vendue</option></select></label>
     </div>
     <datalist id="cats"></datalist>
@@ -191,6 +201,15 @@ details{background:var(--card);border:1.5px solid var(--line);border-radius:12px
   </div>
 </section>
 
+<section class="panel" id="pFold" hidden>
+  <div class="ptop"><button class="back" data-close aria-label="Retour">←</button><h2 id="pfTitle">Nouveau dossier</h2></div>
+  <form class="form" id="foldForm">
+    <label>Nom du dossier<input id="foldName" required maxlength="40" placeholder="Ex. : Écharpes, Pins, Décorations militaires"></label>
+    <div class="btns"><button class="btn" type="submit">Enregistrer</button><button class="btn alt" type="button" data-close>Annuler</button></div>
+    <div class="confirm" id="foldDelBox" hidden><b>Supprimer ce dossier ?</b><p style="margin:6px 0 10px">Les pièces qu'il contient ne sont pas supprimées : elles passent dans « Sans dossier ».</p><div class="btns"><button class="btn red" type="button" id="foldDelYes">Oui, supprimer le dossier</button></div></div>
+  </form>
+</section>
+
 <section class="panel" id="pStats" hidden>
   <div class="ptop"><button class="back" data-close aria-label="Retour">←</button><h2>Statistiques</h2></div>
   <div class="det" id="stats"></div>
@@ -215,6 +234,10 @@ const eur=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maxi
 const CATS=['Décoration militaire','Médaille commémorative','Insigne régimentaire','Insigne','Médaille sportive','Médaille de table','Jeton','Autre'];
 let items=[],tab='have',editing=null,formPhotos=[],urls=new Map(),installEvt=null;
 const photosOf=it=>it.photos||(it.photo?[it.photo]:[]);
+let curFolder=null;const NOF='\u0000';
+function savedFolders(){try{const f=JSON.parse(localStorage.getItem('folders')||'null');return Array.isArray(f)?f:null}catch{return null}}
+function setFolders(f){try{localStorage.setItem('folders',JSON.stringify(f))}catch{}}
+function folders(){let f=savedFolders();if(!f){f=['Médailles','Insignes','Pins','Écharpes'];setFolders(f)}const extra=[...new Set(items.map(i=>i.cat).filter(c=>c&&!f.includes(c)))].sort((a,b)=>a.localeCompare(b,'fr'));if(extra.length){f=f.concat(extra);setFolders(f)}return f}
 
 // Base de données du téléphone
 let dbp=null;
@@ -234,13 +257,13 @@ function render(){
   $('sN').textContent=have.length;$('sV').textContent=eur(have.reduce((s,i)=>s+(+i.value||0),0));$('sP').textContent=eur(have.reduce((s,i)=>s+(+i.paid||0),0));
   $('tabHave').textContent=`Collection (${have.length})`;$('tabWant').textContent=`Recherchées (${items.filter(i=>i.status==='want').length})`;$('tabSold').textContent=`Vendues (${sold.length})`;
   const sm=$('sum');sm.hidden=tab!=='sold'||!sold.length;if(!sm.hidden){const tot=sold.reduce((s,i)=>s+(+i.soldPrice||0),0),ben=sold.reduce((s,i)=>s+(+i.soldPrice||0)-(+i.paid||0),0);sm.innerHTML='<div><b></b><span>vendues</span></div><div><b></b><span>total des ventes</span></div><div><b></b><span>bénéfice</span></div>';const bs=sm.querySelectorAll('b');bs[0].textContent=sold.length;bs[1].textContent=eur(tot);bs[2].textContent=(ben>0?'+':'')+eur(ben);bs[2].className=ben>=0?'up':'down'}
-  const cats=[...new Set([...CATS,...items.map(i=>i.cat).filter(Boolean)])];
+  const cats=folders();renderBoxes();
   const cur=$('fCat').value;$('fCat').innerHTML='<option value="">Toutes catégories</option>';
   [...new Set(items.map(i=>i.cat).filter(Boolean))].sort().forEach(c=>{const o=document.createElement('option');o.value=o.textContent=c;$('fCat').append(o)});$('fCat').value=cur;
   $('places').innerHTML='';[...new Set(items.map(i=>i.place).filter(Boolean))].sort().forEach(p=>{const o=document.createElement('option');o.value=p;$('places').append(o)});
   $('cats').innerHTML='';cats.forEach(c=>{const o=document.createElement('option');o.value=c;$('cats').append(o)});
   const q=$('q').value.trim().toLowerCase(),fc=$('fCat').value,so=$('sort').value;
-  let list=items.filter(i=>(i.status||'have')===tab&&(!fc||i.cat===fc)&&(!q||[i.name,i.cat,i.country,i.year,i.mat,i.where,i.notes,i.place].join(' ').toLowerCase().includes(q)));
+  let list=items.filter(i=>(i.status||'have')===tab&&(curFolder===null||(curFolder===NOF?!i.cat:i.cat===curFolder))&&(!q||[i.name,i.cat,i.country,i.year,i.mat,i.where,i.notes,i.place].join(' ').toLowerCase().includes(q)));
   const yr=i=>parseInt(String(i.year).match(/\d{3,4}/)?.[0]||'99999');
   list.sort(tab==='sold'&&so==='new'?(a,b)=>String(b.soldDate||'').localeCompare(String(a.soldDate||''))||b.created-a.created:so==='name'?(a,b)=>a.name.localeCompare(b.name,'fr'):so==='val'?(a,b)=>(+b.value||0)-(+a.value||0):so==='year'?(a,b)=>yr(a)-yr(b):(a,b)=>b.created-a.created);
   const g=$('grid');g.innerHTML='';
@@ -251,6 +274,25 @@ function render(){
     const pr=it.status==='sold'?+it.soldPrice:(+it.value||+it.paid);if(pr){const v=document.createElement('small');v.className='v';v.textContent=(it.status==='sold'?'Vendue ':'')+eur(pr);tx.append(v)}
     b.append(ph,tx);if(it.status==='sold'){b.classList.add('sold');const t=document.createElement('span');t.className='sold-tag';t.textContent='VENDU';b.append(t)}b.onclick=()=>openDet(it.id);g.append(b)}
 }
+function renderBoxes(){const bx=$('boxes');bx.innerHTML='';const inTab=items.filter(i=>(i.status||'have')===tab);
+  const tile=(label,count,cover,val,pressed,on,isNew)=>{const b=document.createElement('button');b.className='box2'+(isNew?' new':'');b.setAttribute('aria-pressed',pressed);
+    const cv=document.createElement('div');cv.className='cv';if(cover)cv.style.backgroundImage=`url("${cover}")`;else cv.textContent=isNew?'+':label.charAt(0).toUpperCase();
+    const t=document.createElement('div');t.className='bt';const n=document.createElement('b');n.textContent=label;const sm=document.createElement('small');sm.textContent=isNew?'Créer':count+' pièce'+(count>1?'s':'');t.append(n,sm);b.append(cv,t);b.onclick=on;bx.append(b)};
+  const cov=list=>{const it=list.find(i=>photosOf(i).length);return it?photoUrl(it):''};
+  tile('Tout',inTab.length,'',0,curFolder===null,()=>{curFolder=null;render()});
+  folders().forEach(f=>{const l=inTab.filter(i=>i.cat===f);tile(f,l.length,cov(l),0,curFolder===f,()=>{curFolder=f;render()})});
+  const nof=inTab.filter(i=>!i.cat);if(nof.length||curFolder===NOF)tile('Sans dossier',nof.length,cov(nof),0,curFolder===NOF,()=>{curFolder=NOF;render()});
+  tile('Nouveau dossier',0,'',0,false,()=>openFold(null),true);
+  const fh=$('fhead');fh.hidden=curFolder===null||curFolder===NOF;if(!fh.hidden)$('fname').textContent=curFolder}
+let foldEdit=null;
+function openFold(name){foldEdit=name;$('pfTitle').textContent=name?'Renommer le dossier':'Nouveau dossier';$('foldName').value=name||'';$('foldDelBox').hidden=true;open('pFold');setTimeout(()=>$('foldName').focus(),50)}
+$('fRen').onclick=()=>openFold(curFolder);
+$('fDel').onclick=()=>{openFold(curFolder);$('pfTitle').textContent='Supprimer le dossier';$('foldDelBox').hidden=false};
+$('foldForm').onsubmit=async e=>{e.preventDefault();const n=$('foldName').value.trim();if(!n)return;let f=folders();
+  if(!foldEdit){if(f.includes(n)){toast('Ce dossier existe déjà')}else{f.push(n);setFolders(f);toast('Dossier « '+n+' » créé')}curFolder=n}
+  else if(n!==foldEdit){if(f.includes(n)){toast('Un dossier porte déjà ce nom');return}f=f.map(x=>x===foldEdit?n:x);setFolders(f);for(const it of items.filter(i=>i.cat===foldEdit)){it.cat=n;await put(it)}curFolder=n;toast('Dossier renommé')}
+  history.back();render()};
+$('foldDelYes').onclick=async()=>{const old=foldEdit;setFolders(folders().filter(x=>x!==old));for(const it of items.filter(i=>i.cat===old)){it.cat='';await put(it)}curFolder=null;history.back();render();toast('Dossier supprimé, ses pièces sont dans « Sans dossier »')};
 function setTab(t){tab=t;$('tabHave').setAttribute('aria-pressed',t==='have');$('tabWant').setAttribute('aria-pressed',t==='want');$('tabSold').setAttribute('aria-pressed',t==='sold');render()}
 $('tabHave').onclick=()=>setTab('have');$('tabWant').onclick=()=>setTab('want');$('tabSold').onclick=()=>setTab('sold');
 ['q','fCat','sort'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',render));
@@ -275,7 +317,7 @@ function renderStrip(){stripUrls.forEach(u=>URL.revokeObjectURL(u));stripUrls=[]
   $('camBtn').disabled=$('galBtn').disabled=formPhotos.length>=6}
 async function addPhotos(files){for(const f of files){if(formPhotos.length>=6){toast('6 photos maximum');break}try{formPhotos.push(await shrink(f))}catch{toast('Une photo n\'a pas pu être lue.')}}renderStrip()}
 function openForm(it,swap){editing=it||null;newPhoto=undefined;$('fTitle').textContent=it?'Modifier la pièce':'Nouvelle pièce';
-  for(const k in F)$(F[k]).value=it?(it[k]??''):'';if(!it)$('fStatus').value=tab;$('more').open=!!(it&&(it.country||it.year||it.mat||it.state||it.date||it.where||it.notes||it.place));$('saveNext').hidden=!!it;syncSold();formPhotos=it?[...photosOf(it)]:[];renderStrip();open('pForm',swap)}
+  for(const k in F)$(F[k]).value=it?(it[k]??''):'';if(!it){$('fStatus').value=tab;if(curFolder&&curFolder!==NOF)$('fCatIn').value=curFolder}$('more').open=!!(it&&(it.country||it.year||it.mat||it.state||it.date||it.where||it.notes||it.place));$('saveNext').hidden=!!it;syncSold();formPhotos=it?[...photosOf(it)]:[];renderStrip();open('pForm',swap)}
 $('addBtn').onclick=()=>openForm(null);
 function openFormReset(keep){editing=null;formPhotos=[];for(const k in F)$(F[k]).value='';$('fCatIn').value=keep.cat;$('fStatus').value=keep.status;$('more').open=false;syncSold();renderStrip();window.scrollTo(0,0)}
 $('camBtn').onclick=()=>$('photoIn').click();$('galBtn').onclick=()=>$('galIn').click();
@@ -285,6 +327,7 @@ async function shrink(file){const bmp=await createImageBitmap(file);const k=Math
 $('form').onsubmit=async e=>{e.preventDefault();const it=editing?{...editing}:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()};
   for(const k in F){let v=$(F[k]).value.trim();if(k==='paid'||k==='value'||k==='soldPrice')v=v===''?'':Math.max(0,+v.replace(',','.'));it[k]=v}
   it.photos=formPhotos.slice();delete it.photo;dropUrl(it.id);
+  if(it.cat&&!folders().includes(it.cat))setFolders(folders().concat(it.cat));
   const next=e.submitter&&e.submitter.id==='saveNext';
   try{await put(it);items=items.filter(i=>i.id!==it.id).concat(it);render();if(next){const keep={cat:$('fCatIn').value,status:$('fStatus').value};openFormReset(keep);toast('Pièce ajoutée. À la suivante !')}else{history.back();toast(editing?'Pièce modifiée':'Pièce ajoutée à la vitrine')}}catch{toast('Enregistrement impossible. Le téléphone est peut-être plein.')}};
 
@@ -292,7 +335,7 @@ $('form').onsubmit=async e=>{e.preventDefault();const it=editing?{...editing}:{i
 function openDet(id){const it=items.find(i=>i.id===id);if(!it)return;const d=$('det');d.innerHTML='';
   const ph=photosOf(it);if(ph.length){const g=document.createElement('div');g.className='gal';ph.forEach((b,i)=>{const im=document.createElement('img');im.alt=it.name+' photo '+(i+1);im.src=i===0?photoUrl(it):URL.createObjectURL(b);g.append(im)});d.append(g);
     if(ph.length>1){const c=document.createElement('div');c.className='gcount';c.textContent='1 / '+ph.length+' · glissez pour voir les autres photos';g.addEventListener('scroll',()=>{c.textContent=(Math.round(g.scrollLeft/g.clientWidth)+1)+' / '+ph.length},{passive:true});d.append(c)}}
-  const w=document.createElement('div');w.className='det';const h=document.createElement('h3');h.textContent=it.name;const c=document.createElement('div');c.style.color='var(--soft)';c.textContent=(it.status==='want'?'Recherchée · ':'')+(it.cat||'Sans catégorie');w.append(h,c);
+  const w=document.createElement('div');w.className='det';const h=document.createElement('h3');h.textContent=it.name;const c=document.createElement('div');c.style.color='var(--soft)';c.textContent=(it.status==='want'?'Recherchée · ':'')+(it.cat||'Sans dossier');w.append(h,c);
   if(it.status==='sold'){const sb=document.createElement('div');sb.className='soldbox';const t=document.createElement('h4');t.textContent='Vendue'+(it.soldPrice!==''&&it.soldPrice!=null?' pour '+eur(+it.soldPrice):'');const p=document.createElement('div');const ben=(+it.soldPrice||0)-(+it.paid||0);p.textContent=[it.soldDate&&'le '+new Date(it.soldDate).toLocaleDateString('fr-FR'),it.soldWhere].filter(Boolean).join(' · ');sb.append(t,p);if(it.soldPrice!==''&&it.paid!==''){const g=document.createElement('div');g.className=ben>=0?'up':'down';g.style.fontWeight='700';g.textContent=(ben>=0?'Bénéfice : +':'Perte : ')+eur(ben);sb.append(g)}w.append(sb)}
   if(it.paid!==''||it.value!==''){const m=document.createElement('div');m.className='money';const diff=(+it.value||0)-(+it.paid||0);
     m.innerHTML=`<div><b></b><span>payé</span></div><div><b></b><span>valeur estimée</span></div>`;m.children[0].firstChild.textContent=it.paid!==''?eur(+it.paid):'—';m.children[1].firstChild.textContent=it.value!==''?eur(+it.value):'—';w.append(m);
@@ -334,8 +377,8 @@ function openStats(){const st=$('stats');st.innerHTML='';const have=items.filter
   const sec=(t)=>{const h=document.createElement('h3');h.style.cssText='font:700 20px Cinzel,Georgia,serif;margin:22px 0 10px';h.textContent=t;st.append(h)};
   const kpi=(arr)=>{const k=document.createElement('div');k.className='kpi';arr.forEach(([v,l,c])=>{const d=document.createElement('div');const b=document.createElement('b');b.textContent=v;if(c)b.className=c;const s=document.createElement('span');s.textContent=l;d.append(b,s);k.append(d)});st.append(k)};
   sec('La collection');kpi([[have.length,'pièces'],[eur(val),'valeur estimée'],[eur(paid),'payé au total'],[(val-paid>=0?'+':'')+eur(val-paid),'plus-value si tout était vendu',val-paid>=0?'up':'down']]);
-  const cats={};have.forEach(i=>{const c=i.cat||'Sans catégorie';cats[c]=(cats[c]||0)+(+i.value||+i.paid||0)});const cr=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v,eur(v)]);
-  if(cr.length){sec('Valeur par catégorie');const b=document.createElement('div');b.innerHTML=hbars(cr);fillBars(b,cr);st.append(b)}
+  const cats={};have.forEach(i=>{const c=i.cat||'Sans dossier';cats[c]=(cats[c]||0)+(+i.value||+i.paid||0)});const cr=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v,eur(v)]);
+  if(cr.length){sec('Valeur par dossier');const b=document.createElement('div');b.innerHTML=hbars(cr);fillBars(b,cr);st.append(b)}
   sec('Les ventes');kpi([[sold.length,'pièces vendues'],[eur(tot),'total des ventes'],[(ben>=0?'+':'')+eur(ben),'bénéfice total',ben>=0?'up':'down'],[sold.length?eur(tot/sold.length):'—','prix moyen d\'une vente']]);
   if(sold.length){const yr=new Date().getFullYear(),months=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
     const m=Array(12).fill(0);sold.forEach(i=>{const d=new Date(i.soldDate);if(d.getFullYear()===yr)m[d.getMonth()]+=(+i.soldPrice||0)});
@@ -349,7 +392,7 @@ function openStats(){const st=$('stats');st.innerHTML='';const have=items.filter
 $('statsBtn').onclick=openStats;
 
 // Inventaire CSV (Excel)
-$('csvBtn').onclick=async()=>{const H=['Nom','Catégorie','Statut','Pays','Année','Matière','État','Rangée où','Prix payé','Valeur estimée','Acheté le','Acheté où','Vendue pour','Vendue le','Vendue où','Nombre de photos','Notes'];
+$('csvBtn').onclick=async()=>{const H=['Nom','Dossier','Statut','Pays','Année','Matière','État','Rangée où','Prix payé','Valeur estimée','Acheté le','Acheté où','Vendue pour','Vendue le','Vendue où','Nombre de photos','Notes'];
   const st={have:'Collection',want:'Recherchée',sold:'Vendue'};const q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const num=v=>v===''||v==null?'':String(v).replace('.',',');
   const rows=[...items].sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(i=>[i.name,i.cat,st[i.status||'have'],i.country,i.year,i.mat,i.state,i.place,num(i.paid),num(i.value),i.date,i.where,num(i.soldPrice),i.soldDate,i.soldWhere,photosOf(i).length,i.notes].map(q).join(';'));
   const name='inventaire-medaillier-'+new Date().toISOString().slice(0,10)+'.csv',file=new File(['\ufeff'+[H.join(';'),...rows].join('\r\n')],name,{type:'text/csv'});
@@ -359,12 +402,12 @@ $('csvBtn').onclick=async()=>{const H=['Nom','Catégorie','Statut','Pays','Anné
 const toData=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
 $('gearBtn').onclick=()=>{$('installBox').hidden=!installEvt;const l=localStorage.getItem('lastSave');$('lastSave').textContent=l?'Dernière sauvegarde : '+new Date(+l).toLocaleDateString('fr-FR'):'Aucune sauvegarde pour l\'instant.';open('pSet')};
 $('exportBtn').onclick=async()=>{const out=[];for(const it of items){const o={...it};delete o.photo;o.photos=[];for(const b of photosOf(it))o.photos.push(await toData(b));out.push(o)}
-  const name='medaillier-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json',file=new File([JSON.stringify({app:'medaillier',v:1,date:Date.now(),items:out})],name,{type:'application/json'});
+  const name='medaillier-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json',file=new File([JSON.stringify({app:'medaillier',v:1,date:Date.now(),folders:folders(),items:out})],name,{type:'application/json'});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Sauvegarde du Médaillier'})}else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
     try{localStorage.setItem('lastSave',Date.now())}catch{}toast('Sauvegarde créée')}catch(e){if(e&&e.name!=='AbortError')toast('La sauvegarde n\'a pas pu être créée.')}};
 $('importBtn').onclick=()=>$('importIn').click();
 $('importIn').onchange=async()=>{const f=$('importIn').files[0];$('importIn').value='';if(!f)return;
-  try{const data=JSON.parse(await f.text());if(data.app!=='medaillier'||!Array.isArray(data.items))throw 0;let n=0;
+  try{const data=JSON.parse(await f.text());if(data.app!=='medaillier'||!Array.isArray(data.items))throw 0;let n=0;if(Array.isArray(data.folders))setFolders([...new Set([...folders(),...data.folders.filter(x=>typeof x==='string')])]);
     for(const o of data.items){if(!o||!o.id||!o.name)continue;const it={...o};const src=Array.isArray(o.photos)?o.photos:(o.photo?[o.photo]:[]);it.photos=[];for(const u of src)it.photos.push(await (await fetch(u)).blob());delete it.photo;await put(it);dropUrl(it.id);n++}
     items=await getAll();render();history.back();toast(n+' pièces restaurées')}catch{toast('Ce fichier n\'est pas une sauvegarde du Médaillier.')}};
 
